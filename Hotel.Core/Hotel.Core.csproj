@@ -6,4 +6,11 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="MailKit" Version="5.1.0" />
+    <PackageReference Include="QRCoder" Version="1.9.0" />
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
+    <PackageReference Include="Serilog" Version="4.4.2" />
+  </ItemGroup>
+
 </Project>

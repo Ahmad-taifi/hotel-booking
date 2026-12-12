@@ -1,0 +1,105 @@
+@using Hotel.Data
+@model Hotel.Web.Models.MyReservationsViewModel
+@{
+    ViewData["Title"] = "My Reservations";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>My Reservations</h2>
+    <a asp-controller="Booking" asp-action="Index" class="btn btn-primary">New Booking</a>
+</div>
+
+@if (TempData["Success"] is string successMsg)
+{
+    <div class="alert alert-success">@successMsg</div>
+}
+@if (TempData["Error"] is string errorMsg)
+{
+    <div class="alert alert-danger">@errorMsg</div>
+}
+
+@if (!Model.Reservations.Any())
+{
+    <div class="alert alert-info">You have no reservations yet.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Room</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Reservations)
+                {
+                    var isPaid = ReservationService.IsPaid(r);
+                    var canCancel = r.Status == "Confirmed" && r.CheckIn.Date >= DateTime.Today;
+                    <tr>
+                        <td>RES-@r.Id</td>
+                        <td>@r.Room?.Number (@r.Room?.RoomType?.Name)</td>
+                        <td>@r.CheckIn.ToString("yyyy-MM-dd")</td>
+                        <td>@r.CheckOut.ToString("yyyy-MM-dd")</td>
+                        <td>@r.TotalPrice.ToString("F2")</td>
+                        <td>
+                            @if (isPaid)
+                            {
+                                <span class="badge bg-success">Paid</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Unpaid</span>
+                            }
+                        </td>
+                        <td>
+                            @if (r.Status == "Confirmed")
+                            {
+                                <span class="badge bg-primary">Confirmed</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">@r.Status</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="DownloadPdf" asp-route-id="@r.Id" class="btn btn-outline-primary btn-sm">
+                                Download PDF
+                            </a>
+                            @if (canCancel)
+                            {
+                                <form asp-action="Cancel" method="post" class="d-inline ms-1">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <input type="hidden" name="page" value="@Model.CurrentPage" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <nav aria-label="Reservations pagination">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(Model.CurrentPage <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.CurrentPage - 1)">Prev</a>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">Page @Model.CurrentPage / @Model.TotalPages</span>
+            </li>
+            <li class="page-item @(Model.CurrentPage >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.CurrentPage + 1)">Next</a>
+            </li>
+        </ul>
+    </nav>
+}

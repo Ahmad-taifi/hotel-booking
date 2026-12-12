@@ -1,0 +1,7 @@
+{
+  "Host": "smtp.example.com",
+  "Port": 587,
+  "User": "your-smtp-user@example.com",
+  "Password": "your-smtp-password",
+  "From": "Atlas Hotel <noreply@atlashotel.local>"
+}

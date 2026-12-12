@@ -1,0 +1,103 @@
+@model Hotel.Web.Models.BookingViewModel
+@{
+    ViewData["Title"] = "Book a Room";
+}
+
+<h2 class="mb-3">Book a Room</h2>
+
+<form asp-action="Index" method="get" class="card card-body bg-light mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label for="roomTypeId" class="form-label">Room type</label>
+            <select id="roomTypeId" name="roomTypeId" class="form-select">
+                <option value="">All room types</option>
+                @foreach (var rt in Model.RoomTypes)
+                {
+                    if (Model.RoomTypeId == rt.Id)
+                    {
+                        <option value="@rt.Id" selected>@rt.Name (@rt.PricePerNight.ToString("F2") / night, cap @rt.Capacity)</option>
+                    }
+                    else
+                    {
+                        <option value="@rt.Id">@rt.Name (@rt.PricePerNight.ToString("F2") / night, cap @rt.Capacity)</option>
+                    }
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label for="checkIn" class="form-label">Check-in</label>
+            <input id="checkIn" name="checkIn" type="date" class="form-control"
+                   value="@Model.CheckIn.ToString("yyyy-MM-dd")"
+                   min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+        </div>
+
+        <div class="col-md-3">
+            <label for="checkOut" class="form-label">Check-out</label>
+            <input id="checkOut" name="checkOut" type="date" class="form-control"
+                   value="@Model.CheckOut.ToString("yyyy-MM-dd")"
+                   min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required />
+        </div>
+
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Search</button>
+        </div>
+    </div>
+</form>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+else if (!Model.AvailableRooms.Any())
+{
+    <div class="alert alert-info">No rooms are available for the selected criteria.</div>
+}
+else
+{
+    <p class="text-muted">
+        Showing <strong>@Model.AvailableRooms.Count</strong> available room(s) for
+        <strong>@Model.Nights</strong> @(Model.Nights == 1 ? "night" : "nights")
+        (@Model.CheckIn.ToString("yyyy-MM-dd") to @Model.CheckOut.ToString("yyyy-MM-dd")).
+    </p>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Room #</th>
+                    <th>Floor</th>
+                    <th>Room type</th>
+                    <th>Capacity</th>
+                    <th>Price / night</th>
+                    <th>Total (@Model.Nights nights)</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var room in Model.AvailableRooms)
+                {
+                    var total = Model.Nights * (room.RoomType?.PricePerNight ?? 0);
+                    <tr>
+                        <td class="fw-semibold">@room.Number</td>
+                        <td>@room.Floor</td>
+                        <td>@room.RoomType?.Name</td>
+                        <td>@room.RoomType?.Capacity</td>
+                        <td>@(room.RoomType?.PricePerNight.ToString("F2"))</td>
+                        <td class="fw-semibold">@total.ToString("F2")</td>
+                        <td class="text-end">
+                            <form asp-action="Confirm" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="roomId" value="@room.Id" />
+                                <input type="hidden" name="checkIn" value="@Model.CheckIn.ToString("yyyy-MM-dd")" />
+                                <input type="hidden" name="checkOut" value="@Model.CheckOut.ToString("yyyy-MM-dd")" />
+                                <input type="hidden" name="roomTypeId" value="@Model.RoomTypeId" />
+                                <button type="submit" class="btn btn-success btn-sm">Confirm Booking</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
