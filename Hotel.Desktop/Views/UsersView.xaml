@@ -1,0 +1,63 @@
+<UserControl x:Class="Hotel.Desktop.Views.UsersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="300" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left column: Search, Grid, Pagination -->
+        <DockPanel Grid.Column="0" Margin="0,0,16,0">
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                <TextBlock Text="Search (username or full name)" />
+                <TextBox x:Name="SearchBox" TextChanged="SearchBox_TextChanged" Margin="0,2,0,0" />
+            </StackPanel>
+
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                <Button x:Name="PrevButton" Content="Prev" Click="PrevButton_Click" Width="70" />
+                <TextBlock x:Name="PageText" Text="Page 1 / 1" VerticalAlignment="Center" Margin="8,0,14,0" />
+                <Button x:Name="NextButton" Content="Next" Click="NextButton_Click" Width="70" Margin="0" />
+            </StackPanel>
+
+            <DataGrid x:Name="ItemsGrid"
+                      IsReadOnly="True"
+                      AutoGenerateColumns="False"
+                      SelectionMode="Single"
+                      CanUserAddRows="False"
+                      SelectionChanged="ItemsGrid_SelectionChanged">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Username" Binding="{Binding Username}" Width="*" />
+                    <DataGridTextColumn Header="Full name" Binding="{Binding FullName}" Width="*" />
+                    <DataGridTextColumn Header="Role" Binding="{Binding Role}" Width="110" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+
+        <!-- Right column: Form -->
+        <StackPanel Grid.Column="1">
+            <TextBlock Text="User details" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+            <TextBlock Text="Username *" />
+            <TextBox x:Name="UsernameBox" />
+
+            <TextBlock Text="Full name *" />
+            <TextBox x:Name="FullNameBox" />
+
+            <TextBlock Text="Role *" />
+            <ComboBox x:Name="RoleCombo">
+                <ComboBoxItem Content="Admin" IsSelected="True" />
+                <ComboBoxItem Content="Receptionist" />
+            </ComboBox>
+
+            <TextBlock Text="Password (leave blank to keep existing on edit)" />
+            <PasswordBox x:Name="PasswordBox" />
+
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <Button Content="New" Click="NewButton_Click" Width="75" />
+                <Button Content="Save" Click="SaveButton_Click" Width="75" />
+                <Button Content="Delete" Click="DeleteButton_Click" Width="75" Margin="0" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</UserControl>

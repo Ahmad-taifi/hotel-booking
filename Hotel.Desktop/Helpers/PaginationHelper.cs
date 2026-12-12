@@ -17,6 +17,31 @@ public static class PaginationHelper
         Button nextButton)
     {
         int totalCount = query.Count();
+        var (skip, take) = UpdatePager(totalCount, ref currentPage, pageText, prevButton, nextButton);
+        return query.Skip(skip).Take(take).ToList();
+    }
+
+    /// <summary>
+    /// Clamps the current page for an already-filtered list, updates pager UI controls, and returns the page slice.
+    /// </summary>
+    public static List<T> ApplyPage<T>(
+        IReadOnlyList<T> items,
+        ref int currentPage,
+        TextBlock pageText,
+        Button prevButton,
+        Button nextButton)
+    {
+        var (skip, take) = UpdatePager(items.Count, ref currentPage, pageText, prevButton, nextButton);
+        return items.Skip(skip).Take(take).ToList();
+    }
+
+    private static (int Skip, int Take) UpdatePager(
+        int totalCount,
+        ref int currentPage,
+        TextBlock pageText,
+        Button prevButton,
+        Button nextButton)
+    {
         int totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
 
         if (currentPage < 1) currentPage = 1;
@@ -26,9 +51,6 @@ public static class PaginationHelper
         prevButton.IsEnabled = currentPage > 1;
         nextButton.IsEnabled = currentPage < totalPages;
 
-        return query
-            .Skip((currentPage - 1) * PageSize)
-            .Take(PageSize)
-            .ToList();
+        return ((currentPage - 1) * PageSize, PageSize);
     }
 }
