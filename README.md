@@ -73,5 +73,5 @@ Le jour du départ peut servir de date d’arrivée au client suivant. Par exemp
 ## Équipe
 
 - Ahmad Yassine Taifi
+- Meskine Mohamed Reda
 - Hanaa Ait Ouanmid
-- Mohamed Reda Meskine
